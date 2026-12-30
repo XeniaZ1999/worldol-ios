@@ -1,0 +1,43 @@
+name: build-unsigned-ipa
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain info
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swiftc --version
+      - name: Build shell
+        run: |
+          chmod +x build_shell.sh
+          bash build_shell.sh
+      - name: Verify unsigned
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/v && mkdir -p /tmp/v
+          unzip -q worldol-shell-unsigned.ipa -d /tmp/v
+          APP=/tmp/v/Payload/WorldOL.app
+          test -f "$APP/WorldOL"
+          test -f "$APP/Info.plist"
+          [ ! -e "$APP/_CodeSignature" ] && [ ! -e "$APP/embedded.mobileprovision" ]
+          lipo -info "$APP/WorldOL"
+          ls -lh worldol-shell-unsigned.ipa
+      - name: SHA-256
+        run: shasum -a 256 worldol-shell-unsigned.ipa | tee worldol-shell-unsigned.ipa.sha256
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldol-shell-unsigned
+          path: |
+            worldol-shell-unsigned.ipa
+            worldol-shell-unsigned.ipa.sha256
+          if-no-files-found: error
