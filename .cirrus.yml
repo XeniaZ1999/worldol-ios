@@ -1,0 +1,18 @@
+task:
+  name: build-unsigned-ipa
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-sonoma-xcode:15.3
+  timeout_in: 30m
+  build_script:
+    - xcodebuild -version
+    - xcrun --sdk iphoneos --show-sdk-version
+    - chmod +x build_shell.sh
+    - bash build_shell.sh
+  verify_script:
+    - set -euo pipefail
+    - rm -rf v && mkdir v && unzip -q worldol-shell-unsigned.ipa -d v
+    - test -f v/Payload/WorldOL.app/WorldOL
+    - test ! -e v/Payload/WorldOL.app/_CodeSignature
+    - shasum -a 256 worldol-shell-unsigned.ipa
+  artifact:
+    path: worldol-shell-unsigned.ipa
