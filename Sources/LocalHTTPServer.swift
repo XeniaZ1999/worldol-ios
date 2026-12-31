@@ -161,7 +161,7 @@ final class LocalHTTPServer {
         var status = 200
 
         if let rangeHeader = rangeHeader {
-            let spec = rangeHeader.replacingOccurrences(of: "bytes=", options: .caseInsensitive)
+            let spec = rangeHeader.replacingOccurrences(of: "bytes=", with: "", options: .caseInsensitive)
                 .trimmingCharacters(in: .whitespaces)
             let pair = spec.split(separator: "-")
             if pair.count == 2 {
