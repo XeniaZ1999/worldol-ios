@@ -1,0 +1,16 @@
+workflows:
+  ios-unsigned:
+    name: WorldOL unsigned shell
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build
+        script: |
+          chmod +x build_shell.sh
+          bash build_shell.sh
+          shasum -a 256 worldol-shell-unsigned.ipa
+    artifacts:
+      - worldol-shell-unsigned.ipa
+      - worldol-shell-unsigned.ipa.sha256
