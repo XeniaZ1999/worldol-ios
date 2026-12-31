@@ -7,8 +7,12 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15-intel
-    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain info
@@ -29,14 +33,13 @@ jobs:
           test -f "$APP/WorldOL"
           test -f "$APP/Info.plist"
           [ ! -e "$APP/_CodeSignature" ] && [ ! -e "$APP/embedded.mobileprovision" ]
-          lipo -info "$APP/WorldOL"
           ls -lh worldol-shell-unsigned.ipa
       - name: SHA-256
         run: shasum -a 256 worldol-shell-unsigned.ipa | tee worldol-shell-unsigned.ipa.sha256
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: worldol-shell-unsigned
+          name: worldol-shell-unsigned-${{ matrix.runner }}
           path: |
             worldol-shell-unsigned.ipa
             worldol-shell-unsigned.ipa.sha256
