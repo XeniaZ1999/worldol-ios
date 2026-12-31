@@ -42,7 +42,7 @@ final class GameViewController: UIViewController {
     private func setupWebView() {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
-        configuration.mediaTypesRequiringUserGesture = []
+        configuration.mediaTypesRequiringUserActionForPlayback = []
         configuration.websiteDataStore = .default()
 
         let contentController = WKUserContentController()
@@ -142,6 +142,9 @@ extension GameViewController: WKUIDelegate {
         present(alert, animated: true)
     }
 
+    // WKOpenPanelParameters 只在 iOS 18.4+ 的 SDK 里可用；低于该版本的设备由 WebKit
+    // 自带的文件选择器处理 <input type=file>，不需要我们接管。
+    @available(iOS 18.4, *)
     func webView(_ webView: WKWebView,
                  runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo,
